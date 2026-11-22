@@ -36,6 +36,7 @@ partial class CoreListener : Button
 #if __IOS__
         UIKeyboard.Notifications.ObserveWillShow(OnShown);
 #endif
+        IsEnabled = false;
         //AcceptsReturn = false;
         //IsReadOnly = false;
         IsNumLockEngaged = KeyState.Unknown;
@@ -43,7 +44,7 @@ partial class CoreListener : Button
         //IsTextPredictionEnabled = false;
         //CharacterCasing = CharacterCasing.Normal;
         //PreventKeyboardDisplayOnProgrammaticFocus = true;
-        FocusState = FocusState.Unfocused;
+        //FocusState = FocusState.Unfocused;
         HorizontalAlignment = HorizontalAlignment.Stretch;
 
         //TextChanged += OnTextChanged;
@@ -54,6 +55,8 @@ partial class CoreListener : Button
         IsMenuPressed = KeyState.Unknown;
         IsCapsLockEngaged = KeyState.Unknown;
         IsNumLockEngaged = KeyState.Unknown;
+        
+        IsEnabled = true;
     }
 
     private void OnTextChanged(object sender, TextChangedEventArgs e)

@@ -2,16 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using Foundation;
 using UIKit;
 using Windows.System;
-using Windows.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 
 #pragma warning disable CA1422 // Valzidate platform compatibility
 namespace P42.Uno.HardwareKeys;
@@ -25,6 +20,7 @@ partial class CoreListener : TextBox
         #if __IOS__
         UIKeyboard.Notifications.ObserveWillShow(OnShown);
         #endif
+        IsEnabled = false;
         AcceptsReturn = false;
         IsReadOnly = false;
         IsNumLockEngaged = KeyState.False;
@@ -32,15 +28,15 @@ partial class CoreListener : TextBox
         IsTextPredictionEnabled = false;
         CharacterCasing = CharacterCasing.Normal;
         PreventKeyboardDisplayOnProgrammaticFocus = true;
-        FocusState = FocusState.Unfocused;
+        //FocusState = FocusState.Unfocused;
         HorizontalAlignment = HorizontalAlignment.Stretch;
         AcceptsReturn = true;
-
         KeyDown += OnKeyDown;
         KeyUp += OnKeyUp;
         BeforeTextChanging += OnBeforeTextChanging;
         TextChanged += OnTextChanged;
         Loaded += OnLoaded;
+        IsEnabled = true;
     }
 
     
@@ -92,15 +88,13 @@ partial class CoreListener : TextBox
     {
         // this only happens if the hardware keyboard is not enabled and, thus, the software keyboard appears
         //IsActive = false;
-        if (IsActive || FocusManually)
-        {
-            var focused = FocusManager.GetFocusedElement();
+        if (!IsActive && !FocusManually)
+            return;
 
-            if (this == focused)
-                UIApplication.SharedApplication.KeyWindow.EndEditing(true);
+        if (FocusState != FocusState.Unfocused)
+            UIApplication.SharedApplication.KeyWindow?.EndEditing(true);
 
-            IsActive = false;
-        }
+        IsActive = false;
 
     }
 
@@ -137,7 +131,7 @@ partial class CoreListener : TextBox
     /*
     public override void PressesBegan(NSSet<UIPress> presses, UIPressesEvent evt)
     {
-        if (presses.ToArray().FirstOrDefault()?.Key is UIKey uiKey)
+        if (presses.ToArray().FirstOrDefault()?.Key is UIKey)
         {
             var (key, text) = MapUiKey(uiKey);
 
@@ -156,7 +150,7 @@ partial class CoreListener : TextBox
 
     public override void PressesEnded(NSSet<UIPress> presses, UIPressesEvent evt)
     {
-        if (presses.ToArray().FirstOrDefault()?.Key is UIKey uiKey)
+        if (presses.ToArray().FirstOrDefault()?.Key is UIKey)
         {
             var modifiers = CurrentModifiers;
             var (key, text) = MapUiKey(uiKey);
@@ -186,10 +180,9 @@ partial class CoreListener : TextBox
         }
         else if (uiKey.KeyCode == UIKeyboardHidUsage.KeypadNumLock)
         {
-            if (IsNumLockEngaged != KeyState.True)
-                IsNumLockEngaged = KeyState.True;
-            else 
-                IsNumLockEngaged = KeyState.False;
+            IsNumLockEngaged = IsNumLockEngaged != KeyState.True 
+                ? KeyState.True 
+                : KeyState.False;
         }
         else
         {
