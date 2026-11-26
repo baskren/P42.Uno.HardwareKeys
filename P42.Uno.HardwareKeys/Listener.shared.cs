@@ -175,7 +175,7 @@ public partial class Listener : Grid
     {
         Children.Add(new CoreListener().Assign(out _coreListener));
         //Children.Add(new Microsoft.UI.Xaml.Shapes.Rectangle { Fill = new SolidColorBrush(Colors.Red) });
-        //Opacity = 0.001;
+        Opacity = 0.001;
 
         _coreListener.HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalAlignment = HorizontalAlignment.Stretch;
